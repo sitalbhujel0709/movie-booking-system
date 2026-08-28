@@ -17,11 +17,36 @@ interface QueryType {
 }
 
 const createMovieService  = async (data:CreateMovieDTO)=>{
-    return await Movie.create(data);
+    try {
+        
+        return await Movie.create(data);
+    } catch (error:any) {
+        if(error.name === "ValidationError"){
+            let err:any = {}
+            Object.keys(error.errors).forEach((key)=>{
+                err[key] = error.errors[key].message
+            })
+            console.error(error);
+            return {err, code:442}
+        }
+        else {
+            throw error
+        }
+    }
 }
 
 const deleteMovieService = async (id:string)=>{
-    return await Movie.findByIdAndDelete(id);
+    try {
+        
+        const response =  await Movie.findByIdAndDelete(id);
+        if(!response){
+            return {err:"Not able to find the movie",code:404};
+        }
+        return response;
+    } catch (error:any) {
+        console.log(error);
+        throw error;
+    }
 }
 
 const getMovieService = async (id:string)=>{
