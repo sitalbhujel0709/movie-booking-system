@@ -2,6 +2,8 @@ import express from "express"
 import movieRouter from "./routes/movie.route";
 import theatreRouter from "./routes/theatre.route";
 import mongoose from "mongoose";
+import authRouter from "./routes/auth.route";
+import userRouter from "./routes/user.route";
 
 const app = express();
 
@@ -12,5 +14,7 @@ mongoose.set("debug",true)
 
 app.use(`/mba/api/v1/movies`,movieRouter)
 app.use(`/mba/api/v1/theatres`,theatreRouter)
+app.use(`/mba/api/v1/auth`,authRouter)
+app.use(`/mba/api/v1/users`,userRouter)
 
 export default app
