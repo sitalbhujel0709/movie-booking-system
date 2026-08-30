@@ -27,7 +27,7 @@ const createMovieService  = async (data:CreateMovieDTO)=>{
                 err[key] = error.errors[key].message
             })
             console.error(error);
-            return {err, code:442}
+            throw {err, code:442}
         }
         else {
             throw error
@@ -40,7 +40,7 @@ const deleteMovieService = async (id:string)=>{
         
         const response =  await Movie.findByIdAndDelete(id);
         if(!response){
-            return {err:"Not able to find the movie",code:404};
+            throw {err:"Not able to find the movie",code:404};
         }
         return response;
     } catch (error:any) {
@@ -52,7 +52,7 @@ const deleteMovieService = async (id:string)=>{
 const getMovieService = async (id:string)=>{
     const movie = await Movie.findById(id);
     if(!movie){
-        return null;
+        throw { err: "Not able to find the movie",code:404};
     }
     return movie;
 }
@@ -60,6 +60,9 @@ const getMovieService = async (id:string)=>{
 const updateMovieService = async (id:string,data:Partial<CreateMovieDTO>)=>{
     try {
         const response =  await Movie.findByIdAndUpdate(id,data,{new:true,runValidators:true});
+        if(!response){
+            throw {err:"Not able to find the movie",code:404};
+        }
         return response
         
     } catch (error:any) {
@@ -68,7 +71,7 @@ const updateMovieService = async (id:string,data:Partial<CreateMovieDTO>)=>{
             Object.keys(error.errors).forEach((key) => {
                 err[key] = error.errors[key].message;
             })
-            return {err:err,code:442};
+            throw {err:err,code:442};
         } else {
             throw error;
         }
@@ -83,7 +86,7 @@ const fetchMoviesService = async (filter:any)=>{
         }
         const movies =  await Movie.find(query)
         if(!movies || movies.length === 0){
-            return { err: "Not able to find the queries movies",code:404};
+            throw { err: "Not able to find the queries movies",code:404};
         }
         return movies;
     } catch (error:any) {

@@ -13,12 +13,17 @@ const createMovieController = async (req: Request, res: Response) => {
             data: movie
         })
     } catch (error: any) {
-        return res.status(500).json({
-            message: "Error creating movie",
-            error: error.message,
-            success: true,
-            data: {}
-        })
+        if(error.code === 404){
+            errorResponseBody.err = error.err;
+            return res.status(error.code).json(errorResponseBody);
+        }
+        if(error.code === 442){
+            errorResponseBody.err = error.err;
+            return res.status(error.code).json(errorResponseBody);
+        }
+        errorResponseBody.err = error.message;
+        return res.status(500).json(errorResponseBody);
+        
     }
 }
 
@@ -34,12 +39,16 @@ const deleteMovieController = async (req: Request, res: Response) => {
         return res.status(200).json(successResponseBody)
 
     } catch (error: any) {
-        return res.status(500).json({
-            message: "Error deleting movie",
-            error: error.message,
-            success: false,
-            data: {}
-        })
+        if(error.code === 404){
+            errorResponseBody.err = error.err;
+            return res.status(error.code).json(errorResponseBody);
+        }
+        if(error.code === 442){
+            errorResponseBody.err = error.err;
+            return res.status(error.code).json(errorResponseBody);
+        }
+        errorResponseBody.err = error.message;
+        return res.status(500).json(errorResponseBody);
     }
 }
 
@@ -62,12 +71,12 @@ const getMovieController = async (req: Request, res: Response) => {
             data: response
         })
     } catch (error: any) {
-        return res.status(500).json({
-            message: "Error fetching movie",
-            error: error.message,
-            success: false,
-            data: {}
-        })
+        if(error.code === 404){
+            errorResponseBody.err = error.err;
+            return res.status(error.code).json(errorResponseBody);
+        }
+        errorResponseBody.err = error;
+        return res.status(error.code).json(errorResponseBody);
     }
 }
 
@@ -75,14 +84,19 @@ const updateMovieController = async (req: Request, res: Response) => {
     try {
         const { movieId } = req.params;
         const response = await updateMovieService(movieId as string, req.body);
-        if (response && 'err' in response) {
-            errorResponseBody.err = (response as any).err;
-            return res.status(response.code).json(errorResponseBody);
-        }
+       
         successResponseBody.data = response!;
         return res.status(200).json(successResponseBody)
     } catch (error: any) {
         console.log(error);
+        if(error.code === 404){
+            errorResponseBody.err = error.err;
+            return res.status(error.code).json(errorResponseBody);
+        }
+        if(error.code === 442){
+            errorResponseBody.err = error.err;
+            return res.status(error.code).json(errorResponseBody);
+        }
         errorResponseBody.err = error.message;
         return res.status(500).json(errorResponseBody);
     }
@@ -91,14 +105,14 @@ const updateMovieController = async (req: Request, res: Response) => {
 const fetchMovieController = async (req: Request, res: Response) => {
     try {
         const response = await fetchMoviesService(req.query);
-        if (response && 'err' in response) {
-            errorResponseBody.err = (response as any).err;
-            return res.status(response.code).json(errorResponseBody);
-        }
         successResponseBody.data = response!;
         return res.status(200).json(successResponseBody);
     } catch (error: any) {
         console.error(error)
+        if(error.code === 404){
+            errorResponseBody.err = error.err;
+            return res.status(error.code).json(errorResponseBody)
+        }
         errorResponseBody.err = error;
         return res.status(500).json(errorResponseBody)
     }

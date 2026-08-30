@@ -22,7 +22,7 @@ export const createTheatreService = async (data: createTheatreDTO) => {
                 err[key] = error.errors[key].message
             })
             console.error(error);
-            return {err, code:442}
+            throw {err, code:442}
         }
         else {
             throw error
@@ -34,7 +34,7 @@ export const deleteTheatreService = async (id: string) => {
     try {
         const response = await Theatre.findByIdAndDelete(id);
         if(!response){
-            return {
+            throw {
                 err: "No theatre found with this id",
                 code: 404
             }
@@ -50,7 +50,7 @@ export const getTheatreService = async (id: string) => {
     try {
         const response = await Theatre.findById(id);
         if(!response){
-            return {
+            throw {
                 err: "No theatre found with this id",
                 code: 404
             }
@@ -97,7 +97,7 @@ export const updateTheatreService = async (id:string,data:Partial<createTheatreD
     try {
         const response = await Theatre.findByIdAndUpdate(id,data,{new:true,runValidators:true});
         if(!response){
-            return {
+            throw {
                 err: "No theatre found with this id",
                 code: 404
             }
@@ -113,7 +113,7 @@ export const updateMoviesInTheatreService = async (theatreId:string,movieId:Obje
     try {
         const theatre = await Theatre.findById(theatreId);
         if(!theatre){
-            return {
+            throw {
                 err: "No theatre found with this id",
                 code: 404
             }
@@ -140,7 +140,7 @@ export const getMoviesInTheatre = async (id:string)=>{
     try {
         const theatre = await Theatre.findById(id,{name:1,movies:1,address:1}).populate("movies")
         if(!theatre){
-            return {
+            throw {
                 err: "No theatre found with this id",
                 code: 404
             }
@@ -156,7 +156,7 @@ export const checkMovieInTheatre = async (theatreId:string,movieId:string)=>{
     try {
         let response = await Theatre.findById(theatreId);
         if(!response){
-            return{
+            throw {
                 err:"No theatre found with this id",
                 code:404
             }
