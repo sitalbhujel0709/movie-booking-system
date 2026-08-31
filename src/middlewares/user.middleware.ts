@@ -110,7 +110,7 @@ export const isAdminOrIsClient = async (req:Request,res:Response,next:NextFuncti
     try {
         const id = (req as any).id;
         const user = await getUserById(id);
-        if(user.userRole !== USER_ROLE.admin || user.userRole !== USER_ROLE.client){
+        if(user.userRole !== USER_ROLE.admin && user.userRole !== USER_ROLE.client){
             errorResponseBody.err = "User is not an admin or client"
             return res.status(403).json(errorResponseBody)
         }
