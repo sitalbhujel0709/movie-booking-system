@@ -26,7 +26,8 @@ const bookingSchema = new mongoose.Schema({
         required:true
     },
     totalCosts:{
-        type:Number
+        type:Number,
+        required:true
     },
     status:{
         type:String,

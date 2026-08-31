@@ -6,7 +6,7 @@ import { errorResponseBody } from "../utils/responseBody"
 import { getUserById } from "../services/user.service"
 export const validateCreateBookingRequest = async (req:Request,res:Response,next:NextFunction)=>{
     try {
-        const {theatreId,movieId,timing,noOfSeats} = req.body
+        const {theatreId,movieId,timing,noOfSeats,totalCosts} = req.body
         if(!theatreId || !mongoose.isValidObjectId(theatreId)){
             errorResponseBody.message = "Invalid theatreId"
             return res.status(400).json(errorResponseBody)
@@ -32,6 +32,10 @@ export const validateCreateBookingRequest = async (req:Request,res:Response,next
         }
         if(!noOfSeats){
             errorResponseBody.message = "No of seats is required"
+            return res.status(400).json(errorResponseBody)
+        }
+        if(!totalCosts){
+            errorResponseBody.message = "Total costs is required"
             return res.status(400).json(errorResponseBody)
         }
         next();
