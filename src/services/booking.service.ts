@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import Booking from "../models/booking.model"
+import Show from "../models/show.model";
 
 interface CreateBookingDTO {
     userId:string;
@@ -12,6 +13,24 @@ interface CreateBookingDTO {
 }
 export const createBookingService = async (data:CreateBookingDTO)=>{
 try {
+    const show = await Show.findOne({
+        movieId:data.movieId,
+        theatreId:data.theatreId,
+        timing:data.timing
+    });
+    if(!show){
+        throw {
+            err: "Show not found",
+            code: 404
+        }
+    }
+    if(show.noOfSeats < data.noOfSeats){
+        throw {
+            err: "No of seats are not available",
+            code: 400
+        }
+    }
+    data.totalCosts = data.noOfSeats * show.price
     const response = await Booking.create(data);
     return response
 } catch (error:any) {

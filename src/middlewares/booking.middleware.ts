@@ -34,10 +34,7 @@ export const validateCreateBookingRequest = async (req:Request,res:Response,next
             errorResponseBody.message = "No of seats is required"
             return res.status(400).json(errorResponseBody)
         }
-        if(!totalCosts){
-            errorResponseBody.message = "Total costs is required"
-            return res.status(400).json(errorResponseBody)
-        }
+        
         next();
     } catch (error:any) {
         return res.status(500).json({

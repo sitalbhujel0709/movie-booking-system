@@ -1,17 +1,23 @@
 import type { Request, Response } from "express";
 import { errorResponseBody, successResponseBody } from "../utils/responseBody";
 import { createPaymentService, getAllPaymentsByUser, getPaymentById } from "../services/payment.service";
-import { PAYMENT_STATUS } from "../utils/constants";
+import { BOOKING_STATUS } from "../utils/constants";
+import axios from "axios";
+import { sendEmailService } from "../services/email.service";
 
 export const createPaymentController = async (req:Request,res:Response)=>{
     try {
         const response = await createPaymentService(req.body);
-        if(response.status === PAYMENT_STATUS.failed){
+        if(response.status === BOOKING_STATUS.cancelled){
             errorResponseBody.err = "The payment is failed"
             return res.status(402).json(errorResponseBody)
         }
         successResponseBody.data = response;
         successResponseBody.message = "Successfully created payment";
+        const movie = (response as any).movieId.name;
+        const userId = (response as any).userId as string;
+        const theatre = (response as any).theatreId.name;
+        await sendEmailService(userId,"Booking Successful",`your booking is successful for ${movie} at ${theatre} for ${response.noOfSeats} tickets`)
         return res.status(201).json(successResponseBody);
     } catch (error:any) {
         if(error.code === 404){

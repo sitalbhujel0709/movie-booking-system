@@ -2,13 +2,16 @@ import { Request, Response } from "express";
 import { checkMovieInTheatre, createTheatreService, deleteTheatreService, getAllTheatresService, getMoviesInTheatre, getTheatreService, updateMoviesInTheatreService, updateTheatreService } from "../services/theatre.service";
 import { errorResponseBody, successResponseBody } from "../utils/responseBody";
 import { ObjectId } from "mongoose";
+import { sendEmailService } from "../services/email.service";
 
 
 export const createTheatreController = async (req:Request, res:Response)=>{
     try {
         const response = await createTheatreService(req.body);
-        
+        const userId = (req as any).id as string;
         successResponseBody.data = response;
+        successResponseBody.message = "Theatre created successfully";
+        await sendEmailService(userId,"Theatre Created",`your theatre is created successfully`)
         return res.status(201).json(successResponseBody)
     } catch (error:any) {
         if(error.code === 442){

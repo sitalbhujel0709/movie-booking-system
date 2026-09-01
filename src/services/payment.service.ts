@@ -1,5 +1,6 @@
 import Booking from "../models/booking.model";
 import Payment from "../models/payment.model";
+import Show from "../models/show.model";
 import User from "../models/user.model";
 import { BOOKING_STATUS, PAYMENT_STATUS, USER_ROLE } from "../utils/constants";
 
@@ -11,6 +12,12 @@ interface createPaymentDTO {
 export const createPaymentService = async (data:createPaymentDTO)=>{
     try {
         const booking = await Booking.findById(data.bookingId);
+        console.log(booking)
+        const show = await Show.findOne({
+            movieId:booking?.movieId,
+            theatreId: booking?.theatreId,
+            timing: booking?.timing
+        })
         if(!booking){
             throw {
                 err: "No booking found with this id",
@@ -21,6 +28,12 @@ export const createPaymentService = async (data:createPaymentDTO)=>{
             throw {
                 err:'booking already done',
                 code:403
+            }
+        }
+        if(!show){
+            throw {
+                err: "Show not found",
+                code: 404
             }
         }
         let bookingTime = booking.createdAt;
@@ -46,9 +59,12 @@ export const createPaymentService = async (data:createPaymentDTO)=>{
         }
         booking.status = BOOKING_STATUS.success;
         payment.status = PAYMENT_STATUS.success;
+        show.noOfSeats -= booking.noOfSeats;
+        await show.save();
         await booking.save();
         await payment.save();
-        return payment;
+
+        return booking.populate("movieId theatreId");
     } catch (error) {
         console.log(error);
         throw error;
